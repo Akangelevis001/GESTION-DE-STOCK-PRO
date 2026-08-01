@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Sauvegarde{% endblock %}
+{% block content %}
+<div class="flex gap-4 mb-6 text-sm flex-wrap">
+  <a href="{{ url_for('settings.boutique') }}" class="text-slate-500 pb-1">Boutique</a>
+  <a href="{{ url_for('settings.fne') }}" class="text-slate-500 pb-1">Intégration FNE</a>
+  <a href="{{ url_for('settings.caissiers') }}" class="text-slate-500 pb-1">Caissiers</a>
+  <a href="{{ url_for('settings.sauvegarde') }}" class="font-medium text-brand-700 border-b-2 border-brand-700 pb-1">Sauvegarde</a>
+  <a href="{{ url_for('settings.mon_compte') }}" class="text-slate-500 pb-1">Mon compte</a>
+</div>
+
+<div class="grid md:grid-cols-2 gap-6 max-w-3xl">
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+    <h1 class="text-lg font-bold text-slate-800 mb-2">💾 Sauvegarder mes données</h1>
+    <p class="text-sm text-slate-500 mb-4">
+      Télécharge un fichier contenant tous les produits, ventes, clients, stock et
+      inventaires de votre boutique. À faire régulièrement, et avant toute mise à jour.
+    </p>
+    <a href="{{ url_for('settings.sauvegarde_exporter') }}"
+       class="block text-center w-full bg-brand-700 hover:bg-brand-800 text-white font-medium py-2.5 rounded-lg">
+      ⬇️ Télécharger la sauvegarde
+    </a>
+  </div>
+
+  <div class="bg-white rounded-2xl shadow-sm border border-rose-100 p-6">
+    <h2 class="text-lg font-bold text-slate-800 mb-2">♻️ Restaurer une sauvegarde</h2>
+    <p class="text-sm text-rose-600 mb-4">
+      ⚠️ Remplace <strong>toutes</strong> vos données actuelles (produits, ventes, clients,
+      stock, inventaires, caissiers) par celles du fichier choisi. Action irréversible.
+    </p>
+    <form method="POST" action="{{ url_for('settings.sauvegarde_importer') }}" enctype="multipart/form-data" class="space-y-3"
+          onsubmit="return confirm('Toutes vos données actuelles seront définitivement remplacées. Continuer ?')">
+      <input type="file" name="fichier_sauvegarde" accept=".json" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+      <input type="password" name="mot_de_passe_actuel" placeholder="Votre mot de passe (confirmation)" required
+             class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+      <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-medium py-2.5 rounded-lg">
+        Restaurer cette sauvegarde
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

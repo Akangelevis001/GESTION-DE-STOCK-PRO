@@ -1,9 +1,12 @@
 from datetime import datetime, timedelta
-from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app
+import json
+from io import BytesIO
+from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app, send_file
 from flask_login import login_required, current_user
 
 from app.models import db, Boutique, Utilisateur, PaiementAbonnement, JournalActivite, Vente
 from app.utils.decorators import super_admin_required
+from app.utils.backup import exporter_tout, importer_tout, vider_base_en_gardant_admins
 
 admin_bp = Blueprint("admin", __name__)
 
@@ -214,3 +217,75 @@ def rapports_imprimer():
         "admin/rapports_impression.html", ventes=ventes, total=total, boutique=boutique,
         date_debut=date_debut, date_fin=date_fin,
     )
+
+
+@admin_bp.route("/sauvegarde")
+@login_required
+@super_admin_required
+def sauvegarde():
+    total_boutiques = Boutique.query.count()
+    total_ventes = Vente.query.count()
+    return render_template("admin/sauvegarde.html", total_boutiques=total_boutiques, total_ventes=total_ventes)
+
+
+@admin_bp.route("/sauvegarde/exporter")
+@login_required
+@super_admin_required
+def sauvegarde_exporter():
+    data = exporter_tout()
+    buffer = BytesIO(json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8"))
+    db.session.add(JournalActivite(utilisateur_id=current_user.id, action="Sauvegarde complète de la base exportée par l'admin"))
+    db.session.commit()
+    nom_fichier = f"sauvegarde_complete_{datetime.utcnow().strftime('%Y%m%d_%H%M')}.json"
+    return send_file(buffer, mimetype="application/json", as_attachment=True, download_name=nom_fichier)
+
+
+@admin_bp.route("/sauvegarde/importer", methods=["POST"])
+@login_required
+@super_admin_required
+def sauvegarde_importer():
+    mot_de_passe_actuel = request.form.get("mot_de_passe_actuel", "")
+    if not current_user.check_password(mot_de_passe_actuel):
+        flash("Mot de passe incorrect. Restauration annulée.", "danger")
+        return redirect(url_for("admin.sauvegarde"))
+
+    fichier = request.files.get("fichier_sauvegarde")
+    if not fichier or not fichier.filename:
+        flash("Veuillez sélectionner un fichier de sauvegarde.", "danger")
+        return redirect(url_for("admin.sauvegarde"))
+
+    try:
+        data = json.loads(fichier.read().decode("utf-8"))
+        if data.get("type") != "complet":
+            raise ValueError("Ce fichier n'est pas une sauvegarde complète valide.")
+        importer_tout(data)
+        db.session.add(JournalActivite(utilisateur_id=current_user.id, action="Base de données complète restaurée par l'admin"))
+        db.session.commit()
+        flash("Restauration complète terminée avec succès. Toutes les données ont été remplacées.", "success")
+    except Exception as e:
+        db.session.rollback()
+        flash(f"Échec de la restauration : fichier invalide ou corrompu ({e}).", "danger")
+
+    return redirect(url_for("admin.sauvegarde"))
+
+
+@admin_bp.route("/sauvegarde/vider", methods=["POST"])
+@login_required
+@super_admin_required
+def sauvegarde_vider():
+    mot_de_passe_actuel = request.form.get("mot_de_passe_actuel", "")
+    confirmation = request.form.get("confirmation", "").strip()
+
+    if not current_user.check_password(mot_de_passe_actuel):
+        flash("Mot de passe incorrect. Suppression annulée.", "danger")
+        return redirect(url_for("admin.sauvegarde"))
+
+    if confirmation != "SUPPRIMER":
+        flash("Il fallait taper exactement SUPPRIMER pour confirmer. Suppression annulée.", "danger")
+        return redirect(url_for("admin.sauvegarde"))
+
+    vider_base_en_gardant_admins()
+    db.session.add(JournalActivite(utilisateur_id=current_user.id, action="Base de données entièrement vidée par l'admin (comptes admin conservés)"))
+    db.session.commit()
+    flash("Base de données entièrement vidée. Tous les comptes administrateurs ont été conservés.", "success")
+    return redirect(url_for("admin.sauvegarde"))

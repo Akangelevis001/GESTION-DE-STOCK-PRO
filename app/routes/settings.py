@@ -1,9 +1,13 @@
 import base64
-from flask import Blueprint, render_template, request, redirect, url_for, flash
+import json
+from datetime import datetime
+from io import BytesIO
+from flask import Blueprint, render_template, request, redirect, url_for, flash, send_file
 from flask_login import login_required, current_user
 
 from app.models import db, JournalActivite, Utilisateur
 from app.utils.decorators import commercant_only, commercant_or_caissier_required
+from app.utils.backup import exporter_boutique, importer_boutique
 
 settings_bp = Blueprint("settings", __name__)
 
@@ -120,3 +124,53 @@ def mon_compte():
         return redirect(url_for("settings.mon_compte"))
 
     return render_template("settings/mon_compte.html")
+
+
+@settings_bp.route("/sauvegarde", methods=["GET"])
+@login_required
+@commercant_only
+def sauvegarde():
+    return render_template("settings/sauvegarde.html")
+
+
+@settings_bp.route("/sauvegarde/exporter")
+@login_required
+@commercant_only
+def sauvegarde_exporter():
+    boutique = current_user.boutique
+    data = exporter_boutique(boutique)
+    buffer = BytesIO(json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8"))
+    db.session.add(JournalActivite(boutique_id=boutique.id, utilisateur_id=current_user.id, action="Sauvegarde de la boutique exportée"))
+    db.session.commit()
+    nom_fichier = f"sauvegarde_{boutique.slug}_{datetime.utcnow().strftime('%Y%m%d_%H%M')}.json"
+    return send_file(buffer, mimetype="application/json", as_attachment=True, download_name=nom_fichier)
+
+
+@settings_bp.route("/sauvegarde/importer", methods=["POST"])
+@login_required
+@commercant_only
+def sauvegarde_importer():
+    mot_de_passe_actuel = request.form.get("mot_de_passe_actuel", "")
+    if not current_user.check_password(mot_de_passe_actuel):
+        flash("Mot de passe incorrect. Restauration annulée.", "danger")
+        return redirect(url_for("settings.sauvegarde"))
+
+    fichier = request.files.get("fichier_sauvegarde")
+    if not fichier or not fichier.filename:
+        flash("Veuillez sélectionner un fichier de sauvegarde.", "danger")
+        return redirect(url_for("settings.sauvegarde"))
+
+    try:
+        data = json.loads(fichier.read().decode("utf-8"))
+        if data.get("type") != "boutique":
+            raise ValueError("Ce fichier n'est pas une sauvegarde de boutique valide.")
+        importer_boutique(current_user.boutique, data)
+        db.session.add(JournalActivite(boutique_id=current_user.boutique_id, utilisateur_id=current_user.id,
+                                        action="Boutique restaurée depuis une sauvegarde"))
+        db.session.commit()
+        flash("Restauration terminée avec succès. Toutes vos données ont été remplacées par celles de la sauvegarde.", "success")
+    except Exception as e:
+        db.session.rollback()
+        flash(f"Échec de la restauration : fichier invalide ou corrompu ({e}).", "danger")
+
+    return redirect(url_for("settings.sauvegarde"))
