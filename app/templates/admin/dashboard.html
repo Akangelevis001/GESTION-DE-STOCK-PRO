@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Administration{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-800 mb-6">Vue générale</h1>
+
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+  <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+    <p class="text-xs text-slate-500 uppercase font-medium">Boutiques inscrites</p>
+    <p class="text-2xl font-bold text-slate-800 mt-1">{{ total_boutiques }}</p>
+  </div>
+  <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+    <p class="text-xs text-slate-500 uppercase font-medium">Comptes actifs</p>
+    <p class="text-2xl font-bold text-emerald-600 mt-1">{{ actives }}</p>
+  </div>
+  <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+    <p class="text-xs text-slate-500 uppercase font-medium">En essai gratuit</p>
+    <p class="text-2xl font-bold text-amber-600 mt-1">{{ en_essai }}</p>
+  </div>
+  <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+    <p class="text-xs text-slate-500 uppercase font-medium">CA abonnements/mois</p>
+    <p class="text-2xl font-bold text-brand-700 mt-1">{{ "{:,}".format(ca_potentiel_mensuel|int).replace(",", " ") }} FCFA</p>
+  </div>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+  <table class="w-full text-sm">
+    <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
+      <tr>
+        <th class="text-left px-4 py-3">Boutique</th>
+        <th class="text-left px-4 py-3">Palier</th>
+        <th class="text-left px-4 py-3">Statut</th>
+        <th class="text-left px-4 py-3">Jours restants</th>
+        <th class="text-left px-4 py-3">Inscrite le</th>
+        <th class="px-4 py-3"></th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for b in boutiques %}
+      <tr class="hover:bg-slate-50">
+        <td class="px-4 py-3 font-medium">{{ b.nom }}</td>
+        <td class="px-4 py-3">{{ paliers[b.palier_abonnement].nom if b.palier_abonnement in paliers else '—' }}</td>
+        <td class="px-4 py-3">
+          {% if b.compte_accessible() %}
+            {% if b.en_essai() %}
+              <span class="bg-amber-100 text-amber-700 px-2 py-1 rounded-full text-xs font-medium">Essai</span>
+            {% else %}
+              <span class="bg-emerald-100 text-emerald-700 px-2 py-1 rounded-full text-xs font-medium">Actif</span>
+            {% endif %}
+          {% else %}
+            <span class="bg-rose-100 text-rose-700 px-2 py-1 rounded-full text-xs font-medium">Verrouillé</span>
+          {% endif %}
+        </td>
+        <td class="px-4 py-3">
+          {% if b.en_essai() %}{{ b.jours_restants_essai() }} j (essai)
+          {% elif b.abonnement_actif %}{{ b.jours_restants_abonnement() }} j
+          {% else %}—{% endif %}
+        </td>
+        <td class="px-4 py-3 text-slate-500">{{ b.date_creation.strftime('%d/%m/%Y') }}</td>
+        <td class="px-4 py-3 text-right">
+          <a href="{{ url_for('admin.voir_boutique', boutique_id=b.id) }}" class="text-brand-700 hover:underline">Gérer →</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

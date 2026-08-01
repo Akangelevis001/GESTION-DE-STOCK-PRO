@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Abonnement{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto text-center mb-8">
+  {% if not boutique.compte_accessible() %}
+  <div class="bg-rose-50 border border-rose-200 text-rose-700 rounded-xl p-4 mb-6">
+    🔒 Votre accès est actuellement verrouillé. Choisissez un palier et régularisez votre abonnement pour continuer.
+  </div>
+  {% elif boutique.en_essai() %}
+  <div class="bg-amber-50 border border-amber-200 text-amber-700 rounded-xl p-4 mb-6">
+    ⏳ Il vous reste {{ boutique.jours_restants_essai() }} jour(s) d'essai gratuit. Abonnez-vous dès maintenant pour ne pas être interrompu.
+  </div>
+  {% endif %}
+  <h1 class="text-2xl font-bold text-slate-800">Choisissez votre abonnement</h1>
+  <p class="text-slate-500 mt-1">Palier actuel : <span class="font-medium">{{ paliers[boutique.palier_abonnement].nom if boutique.palier_abonnement in paliers else '—' }}</span></p>
+</div>
+
+<div class="grid md:grid-cols-3 gap-6 mb-8">
+  {% for cle, p in paliers.items() %}
+  <div class="bg-white rounded-2xl shadow-sm border {% if boutique.palier_abonnement == cle %}border-brand-500 ring-2 ring-brand-200{% else %}border-slate-100{% endif %} p-6 flex flex-col">
+    <h3 class="font-bold text-lg text-slate-800">{{ p.nom }}</h3>
+    <p class="text-3xl font-bold text-brand-700 my-3">{{ "{:,}".format(p.prix).replace(",", " ") }} <span class="text-sm font-normal text-slate-500">FCFA/mois</span></p>
+    <ul class="text-sm text-slate-600 space-y-2 flex-1">
+      {% for avantage in p.avantages %}
+      <li class="flex gap-2"><span class="text-emerald-500">✓</span>{{ avantage }}</li>
+      {% endfor %}
+    </ul>
+    <form method="POST" action="{{ url_for('subscription.choisir_palier', palier=cle) }}" class="mt-5">
+      <button type="submit" class="w-full bg-brand-700 hover:bg-brand-800 text-white py-2.5 rounded-lg text-sm font-medium">
+        Choisir ce palier
+      </button>
+    </form>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-100 p-6 text-center">
+  <h2 class="font-bold text-lg text-slate-800 mb-2">💳 Comment payer votre abonnement</h2>
+  <p class="text-sm text-slate-600 mb-1">Effectuez le paiement du montant correspondant à votre palier via :</p>
+  <p class="text-base font-semibold text-brand-700 mb-4">Wave ou Orange Money — 07 09 38 81 81</p>
+  <p class="text-sm text-slate-500 mb-4">
+    Une fois le paiement effectué, contactez-nous avec la capture de la transaction et le nom de votre boutique
+    pour une activation rapide de votre compte.
+  </p>
+  <div class="flex flex-col sm:flex-row justify-center gap-3">
+    <a href="tel:+2250709388181" class="bg-slate-700 hover:bg-slate-800 text-white px-5 py-2.5 rounded-lg text-sm font-medium">
+      📞 Appeler : 07 09 38 81 81
+    </a>
+    <a href="https://wa.me/2250709388181?text=Bonjour%2C%20je%20souhaite%20activer%20mon%20abonnement%20GestionPro%20pour%20ma%20boutique%20%22{{ boutique.nom|urlencode }}%22"
+       target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium">
+      💬 Contacter sur WhatsApp
+    </a>
+  </div>
+  <p class="text-xs text-slate-400 mt-4">Ange Levis Kouame — 07 09 38 81 81 / 01 40 93 91 70 / 01 02 02 34 78</p>
+</div>
+{% endblock %}

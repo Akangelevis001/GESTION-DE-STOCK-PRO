@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>{{ vente.numero_document }}</title>
+<style>
+  @page { size: 80mm auto; margin: 2mm; }
+  * { box-sizing: border-box; }
+  body{
+    font-family: 'Courier New', Courier, monospace;
+    width: 76mm;
+    margin: 0 auto;
+    padding: 4px;
+    color: #000;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .centre{ text-align:center; }
+  .nom-boutique{ font-size:15px; font-weight:bold; text-transform:uppercase; }
+  .logo{ max-width:50mm; max-height:20mm; margin:0 auto 4px; display:block; }
+  .separateur{ border-top: 1px dashed #000; margin: 6px 0; }
+  table{ width:100%; border-collapse:collapse; font-size:11px; }
+  td{ padding:1px 0; vertical-align:top; }
+  .col-qte{ width:20px; text-align:center; }
+  .col-total{ text-align:right; white-space:nowrap; }
+  .totaux td{ padding-top:3px; }
+  .total-final{ font-weight:bold; font-size:14px; }
+  .pied{ text-align:center; font-size:10px; margin-top:8px; }
+  .dev{ text-align:center; font-size:9px; color:#444; margin-top:6px; }
+  .no-print{ margin-top:15px; text-align:center; }
+  .no-print button{ padding:8px 18px; background:#0f766e; color:white; border:none; border-radius:6px; font-size:13px; }
+  @media print{ .no-print{ display:none; } }
+</style>
+</head>
+<body>
+  <div class="centre">
+    {% if boutique.logo_base64 %}<img src="{{ boutique.logo_base64 }}" class="logo">{% endif %}
+    <div class="nom-boutique">{{ boutique.nom }}</div>
+    {% if boutique.adresse %}<div>{{ boutique.adresse }}</div>{% endif %}
+    {% if boutique.telephone %}<div>Tél: {{ boutique.telephone }}</div>{% endif %}
+  </div>
+
+  <div class="separateur"></div>
+
+  <div>N° : {{ vente.numero_document }}</div>
+  <div>Date : {{ vente.date_vente.strftime('%d/%m/%Y %H:%M') }}</div>
+  <div>Client : {{ vente.client.nom if vente.client else vente.client_nom_libre }}{% if vente.client_contact_libre %} ({{ vente.client_contact_libre }}){% endif %}</div>
+
+  <div class="separateur"></div>
+
+  <table>
+    {% for l in vente.lignes %}
+    <tr>
+      <td colspan="3">{{ l.designation }}</td>
+    </tr>
+    <tr>
+      <td class="col-qte">{{ l.quantite|round(2) }}</td>
+      <td>x {{ "%.0f"|format(l.prix_unitaire) }}</td>
+      <td class="col-total">{{ "%.0f"|format(l.total_ligne) }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <div class="separateur"></div>
+
+  <table class="totaux">
+    <tr><td>Sous-total</td><td class="col-total">{{ "%.0f"|format(vente.montant_ht) }}</td></tr>
+    {% if vente.taux_tva %}<tr><td>TVA ({{ vente.taux_tva }}%)</td><td class="col-total">{{ "%.0f"|format(vente.montant_tva) }}</td></tr>{% endif %}
+    {% if vente.remise %}<tr><td>Remise</td><td class="col-total">-{{ "%.0f"|format(vente.remise) }}</td></tr>{% endif %}
+    <tr class="total-final"><td>TOTAL</td><td class="col-total">{{ "%.0f"|format(vente.montant_ttc) }} {{ boutique.devise }}</td></tr>
+  </table>
+
+  <div class="separateur"></div>
+  <div>Paiement : {{ vente.mode_paiement }} — {{ vente.statut_paiement|upper }}</div>
+
+  <div class="pied">{{ boutique.pied_de_page_facture }}</div>
+  <div class="dev">Ange Levis Kouame — 07 09 38 81 81</div>
+
+  <div class="no-print">
+    <button onclick="window.print()">🖨️ Imprimer le ticket</button>
+  </div>
+
+  <script>
+    // Impression automatique à l'ouverture (pratique pour caisse), annulable si besoin.
+    window.addEventListener('load', function(){ setTimeout(function(){ window.print(); }, 300); });
+  </script>
+</body>
+</html>

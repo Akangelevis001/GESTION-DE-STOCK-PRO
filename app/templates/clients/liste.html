@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Clients{% endblock %}
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+  <h1 class="text-2xl font-bold text-slate-800">Clients</h1>
+  <a href="{{ url_for('clients.nouveau') }}" class="bg-brand-700 hover:bg-brand-800 text-white px-4 py-2 rounded-lg text-sm font-medium">+ Nouveau client</a>
+</div>
+<div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+  <table class="w-full text-sm">
+    <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
+      <tr><th class="text-left px-4 py-3">Nom</th><th class="text-left px-4 py-3">Téléphone</th><th class="text-left px-4 py-3">Email</th><th class="px-4 py-3"></th></tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for c in clients %}
+      <tr class="hover:bg-slate-50">
+        <td class="px-4 py-3 font-medium">{{ c.nom }}</td>
+        <td class="px-4 py-3">{{ c.telephone or '—' }}</td>
+        <td class="px-4 py-3">{{ c.email or '—' }}</td>
+        <td class="px-4 py-3 text-right">
+          <form method="POST" action="{{ url_for('clients.supprimer', client_id=c.id) }}" onsubmit="return confirm('Supprimer ce client ?')">
+            <button type="submit" class="text-rose-600 hover:underline">Supprimer</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="px-4 py-8 text-center text-slate-400">Aucun client enregistré.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

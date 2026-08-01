@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Nouvel inventaire{% endblock %}
+{% block content %}
+<a href="{{ url_for('stock.inventaire_liste') }}" class="text-sm text-slate-500 hover:underline">← Retour</a>
+<h1 class="text-xl font-bold text-slate-800 mt-2 mb-4">Sélectionnez les produits à inventorier</h1>
+<form method="POST">
+  <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-4 mb-4 max-h-[60vh] overflow-y-auto">
+    <label class="flex items-center gap-2 mb-3 text-sm font-medium">
+      <input type="checkbox" onclick="document.querySelectorAll('.chk-produit').forEach(c=>c.checked=this.checked)"> Tout sélectionner
+    </label>
+    <div class="grid md:grid-cols-2 gap-2">
+      {% for p in produits %}
+      <label class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-50 text-sm">
+        <input type="checkbox" class="chk-produit" name="produit_id" value="{{ p.id }}">
+        {{ p.nom }} <span class="text-slate-400">(stock: {{ p.quantite_stock|round(1) }} {{ p.unite }})</span>
+      </label>
+      {% endfor %}
+    </div>
+  </div>
+  <button type="submit" class="bg-brand-700 hover:bg-brand-800 text-white px-5 py-2.5 rounded-lg text-sm font-medium">Démarrer l'inventaire</button>
+</form>
+{% endblock %}

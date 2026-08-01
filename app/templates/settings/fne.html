@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Intégration FNE{% endblock %}
+{% block content %}
+<div class="flex gap-4 mb-6 text-sm">
+  <a href="{{ url_for('settings.boutique') }}" class="text-slate-500 pb-1">Boutique</a>
+  <a href="{{ url_for('settings.fne') }}" class="font-medium text-brand-700 border-b-2 border-brand-700 pb-1">Intégration FNE</a>
+  <a href="{{ url_for('settings.caissiers') }}" class="text-slate-500 pb-1">Caissiers</a>
+  <a href="{{ url_for('settings.mon_compte') }}" class="text-slate-500 pb-1">Mon compte</a>
+</div>
+
+<div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 max-w-xl">
+  <h1 class="text-xl font-bold text-slate-800 mb-2">Intégration FNE (optionnelle)</h1>
+  <p class="text-sm text-slate-500 mb-4">
+    Facture Normalisée Électronique — DGI Côte d'Ivoire. Renseignez vos identifiants API obtenus sur le portail DGI pour activer la soumission automatique de vos factures.
+  </p>
+  <form method="POST" class="space-y-4">
+    <label class="flex items-center gap-2">
+      <input type="checkbox" name="fne_active" {% if boutique.fne_active %}checked{% endif %} class="w-4 h-4">
+      <span class="text-sm font-medium">Activer FNE pour cette boutique</span>
+    </label>
+    <div>
+      <label class="block text-sm font-medium text-slate-600 mb-1">Identifiant entreprise (DGI)</label>
+      <input type="text" name="fne_identifiant_entreprise" value="{{ boutique.fne_identifiant_entreprise }}" class="w-full border border-slate-300 rounded-lg px-3 py-2.5">
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-slate-600 mb-1">Clé API</label>
+      <input type="password" name="fne_api_key" placeholder="{{ '••••••••' if boutique.fne_api_key else '' }}" class="w-full border border-slate-300 rounded-lg px-3 py-2.5">
+      <p class="text-xs text-slate-400 mt-1">Laissez vide pour conserver la clé actuelle.</p>
+    </div>
+    <button type="submit" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-medium py-2.5 rounded-lg">Enregistrer</button>
+  </form>
+</div>
+{% endblock %}

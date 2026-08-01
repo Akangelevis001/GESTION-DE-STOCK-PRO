@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ vente.numero_document }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('invoices.liste') }}" class="text-sm text-slate-500 hover:underline">← Retour</a>
+
+<div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 mt-3 max-w-2xl">
+  <div class="flex justify-between items-start mb-4">
+    <div>
+      <h1 class="text-xl font-bold text-slate-800">{{ vente.numero_document }}</h1>
+      <p class="text-sm text-slate-500">{{ vente.date_vente.strftime('%d/%m/%Y %H:%M') }}</p>
+    </div>
+    <div class="flex gap-2">
+      <a href="{{ url_for('invoices.imprimer', vente_id=vente.id) }}" target="_blank" class="bg-white border border-slate-300 hover:bg-slate-50 px-3 py-2 rounded-lg text-sm">🖨️ Imprimer</a>
+      <a href="{{ url_for('invoices.pdf', vente_id=vente.id) }}" class="bg-brand-700 hover:bg-brand-800 text-white px-3 py-2 rounded-lg text-sm">⬇️ PDF</a>
+    </div>
+  </div>
+
+  <p class="text-sm mb-1"><span class="text-slate-500">Client :</span> {{ vente.client.nom if vente.client else vente.client_nom_libre }}
+  {% if vente.client_contact_libre %} — {{ vente.client_contact_libre }}{% endif %}</p>
+  <p class="text-sm mb-4"><span class="text-slate-500">Paiement :</span> {{ vente.mode_paiement }} — {{ vente.statut_paiement }}</p>
+
+  <table class="w-full text-sm mb-4">
+    <thead class="text-slate-400 text-xs uppercase"><tr><th class="text-left py-2">Désignation</th><th class="text-left py-2">Qté</th><th class="text-left py-2">P.U.</th><th class="text-left py-2">Total</th></tr></thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for l in vente.lignes %}
+      <tr><td class="py-2">{{ l.designation }}</td><td class="py-2">{{ l.quantite|round(2) }}</td><td class="py-2">{{ "%.0f"|format(l.prix_unitaire) }}</td><td class="py-2">{{ "%.0f"|format(l.total_ligne) }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="text-right space-y-1 text-sm">
+    <p>Sous-total : {{ "%.0f"|format(vente.montant_ht) }} {{ boutique.devise }}</p>
+    {% if vente.taux_tva %}<p>TVA ({{ vente.taux_tva }}%) : {{ "%.0f"|format(vente.montant_tva) }} {{ boutique.devise }}</p>{% endif %}
+    {% if vente.remise %}<p>Remise : -{{ "%.0f"|format(vente.remise) }} {{ boutique.devise }}</p>{% endif %}
+    <p class="font-bold text-lg">TOTAL : {{ "%.0f"|format(vente.montant_ttc) }} {{ boutique.devise }}</p>
+  </div>
+
+  {% if vente.fne_soumise %}
+  <p class="text-xs text-slate-400 mt-4">Statut FNE : {{ vente.fne_statut }} {% if vente.fne_reference %}— Réf : {{ vente.fne_reference }}{% endif %}</p>
+  {% endif %}
+</div>
+{% endblock %}

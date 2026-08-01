@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Mouvements de stock{% endblock %}
+{% block content %}
+<a href="{{ url_for('stock.liste') }}" class="text-sm text-slate-500 hover:underline">← Retour au stock</a>
+<h1 class="text-2xl font-bold text-slate-800 mt-2 mb-6">Mouvements de stock</h1>
+<div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
+      <tr><th class="text-left px-4 py-3">Date</th><th class="text-left px-4 py-3">Produit</th><th class="text-left px-4 py-3">Type</th><th class="text-left px-4 py-3">Quantité</th><th class="text-left px-4 py-3">Avant → Après</th><th class="text-left px-4 py-3">Note</th></tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for m in mouvements %}
+      <tr>
+        <td class="px-4 py-2.5 text-slate-500">{{ m.date_mouvement.strftime('%d/%m/%Y %H:%M') }}</td>
+        <td class="px-4 py-2.5 font-medium">{{ m.produit.nom if m.produit else '—' }}</td>
+        <td class="px-4 py-2.5">{{ m.type_mouvement }}</td>
+        <td class="px-4 py-2.5 {% if m.quantite < 0 %}text-rose-600{% else %}text-emerald-600{% endif %}">{{ "%+g"|format(m.quantite) }}</td>
+        <td class="px-4 py-2.5 text-slate-400">{{ m.quantite_avant|round(1) }} → {{ m.quantite_apres|round(1) }}</td>
+        <td class="px-4 py-2.5 text-slate-400">{{ m.note or m.reference_document or '—' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Aucun mouvement.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

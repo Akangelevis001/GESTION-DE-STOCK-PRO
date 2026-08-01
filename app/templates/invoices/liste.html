@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Factures{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-800 mb-6">Factures, devis & reçus</h1>
+
+<div class="flex gap-2 mb-4 text-sm">
+  <a href="{{ url_for('invoices.liste') }}" class="px-3 py-1.5 rounded-full {{ 'bg-brand-700 text-white' if not type_document else 'bg-white border border-slate-300' }}">Tous</a>
+  <a href="{{ url_for('invoices.liste', type='facture') }}" class="px-3 py-1.5 rounded-full {{ 'bg-brand-700 text-white' if type_document=='facture' else 'bg-white border border-slate-300' }}">Factures</a>
+  <a href="{{ url_for('invoices.liste', type='devis') }}" class="px-3 py-1.5 rounded-full {{ 'bg-brand-700 text-white' if type_document=='devis' else 'bg-white border border-slate-300' }}">Devis</a>
+  <a href="{{ url_for('invoices.liste', type='recu_caisse') }}" class="px-3 py-1.5 rounded-full {{ 'bg-brand-700 text-white' if type_document=='recu_caisse' else 'bg-white border border-slate-300' }}">Reçus caisse</a>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+  <table class="w-full text-sm">
+    <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
+      <tr><th class="text-left px-4 py-3">N°</th><th class="text-left px-4 py-3">Client</th><th class="text-left px-4 py-3">Montant TTC</th><th class="text-left px-4 py-3">Statut</th><th class="text-left px-4 py-3">Date</th><th class="px-4 py-3"></th></tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for v in ventes %}
+      <tr class="hover:bg-slate-50">
+        <td class="px-4 py-3 font-medium">{{ v.numero_document }}</td>
+        <td class="px-4 py-3">{{ v.client.nom if v.client else v.client_nom_libre }}</td>
+        <td class="px-4 py-3">{{ "%.0f"|format(v.montant_ttc) }}</td>
+        <td class="px-4 py-3">
+          {% if v.statut_paiement == 'payee' %}<span class="bg-emerald-100 text-emerald-700 px-2 py-1 rounded-full text-xs">Payée</span>
+          {% elif v.statut_paiement == 'partielle' %}<span class="bg-amber-100 text-amber-700 px-2 py-1 rounded-full text-xs">Partielle</span>
+          {% else %}<span class="bg-rose-100 text-rose-700 px-2 py-1 rounded-full text-xs">Impayée</span>{% endif %}
+        </td>
+        <td class="px-4 py-3 text-slate-500">{{ v.date_vente.strftime('%d/%m/%Y %H:%M') }}</td>
+        <td class="px-4 py-3 text-right"><a href="{{ url_for('invoices.detail', vente_id=v.id) }}" class="text-brand-700 hover:underline">Voir →</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Aucun document.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

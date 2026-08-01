@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Rapport global</title>
+<style>
+  body{font-family:Arial,sans-serif;color:#1e293b;padding:25px;max-width:900px;margin:auto;}
+  h1{color:#0f766e;font-size:20px;margin-bottom:2px;}
+  .filtres{font-size:12px;color:#64748b;margin-bottom:15px;}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px;}
+  th{background:#0f766e;color:white;text-align:left;padding:7px;}
+  td{padding:6px 7px;border-bottom:1px solid #e2e8f0;}
+  .total{text-align:right;font-weight:bold;font-size:14px;margin-top:15px;color:#0f766e;}
+  @media print{ .no-print{display:none;} }
+</style>
+</head>
+<body>
+  <h1>Rapport global — GestionPro Admin</h1>
+  <p class="filtres">
+    {% if boutique %}Boutique : {{ boutique.nom }}{% else %}Toutes les boutiques{% endif %}
+    {% if date_debut %} — Du {{ date_debut }}{% endif %}
+    {% if date_fin %} au {{ date_fin }}{% endif %}
+    — Généré le {{ ventes[0].date_vente.strftime('%d/%m/%Y') if ventes else '' }}
+  </p>
+
+  <table>
+    <thead><tr><th>N°</th><th>Boutique</th><th>Type</th><th>Client</th><th>Montant TTC</th><th>Statut</th><th>Date</th></tr></thead>
+    <tbody>
+      {% for v in ventes %}
+      <tr>
+        <td>{{ v.numero_document }}</td>
+        <td>{{ v.boutique.nom }}</td>
+        <td>{{ v.type_document }}</td>
+        <td>{{ v.client.nom if v.client else v.client_nom_libre }}</td>
+        <td>{{ "%.0f"|format(v.montant_ttc) }}</td>
+        <td>{{ v.statut_paiement }}</td>
+        <td>{{ v.date_vente.strftime('%d/%m/%Y') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <p class="total">Total : {{ "{:,}".format(total|int).replace(",", " ") }} FCFA — {{ ventes|length }} document(s)</p>
+
+  <button class="no-print" onclick="window.print()" style="margin-top:20px;padding:10px 20px;background:#0f766e;color:white;border:none;border-radius:8px;cursor:pointer;">🖨️ Imprimer</button>
+</body>
+</html>

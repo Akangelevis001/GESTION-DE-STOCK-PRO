@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Paramètres boutique{% endblock %}
+{% block content %}
+<div class="flex gap-4 mb-6 text-sm">
+  <a href="{{ url_for('settings.boutique') }}" class="font-medium text-brand-700 border-b-2 border-brand-700 pb-1">Boutique</a>
+  <a href="{{ url_for('settings.fne') }}" class="text-slate-500 pb-1">Intégration FNE</a>
+  <a href="{{ url_for('settings.caissiers') }}" class="text-slate-500 pb-1">Caissiers</a>
+  <a href="{{ url_for('settings.mon_compte') }}" class="text-slate-500 pb-1">Mon compte</a>
+</div>
+
+<div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 max-w-2xl">
+  <h1 class="text-xl font-bold text-slate-800 mb-4">Informations de la boutique</h1>
+  <p class="text-sm text-slate-500 mb-4">Ces informations apparaissent dans le logiciel et sur toutes les impressions (factures, devis, reçus, inventaires).</p>
+  <form method="POST" enctype="multipart/form-data" class="space-y-4">
+    <div>
+      <label class="block text-sm font-medium text-slate-600 mb-1">Nom de la boutique</label>
+      <input type="text" name="nom" value="{{ boutique.nom }}" class="w-full border border-slate-300 rounded-lg px-3 py-2.5">
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-slate-600 mb-1">Logo</label>
+      <input type="file" name="logo" accept="image/*" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+      {% if boutique.logo_base64 %}<img src="{{ boutique.logo_base64 }}" class="h-12 mt-2">{% endif %}
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-slate-600 mb-1">Adresse</label>
+      <input type="text" name="adresse" value="{{ boutique.adresse }}" class="w-full border border-slate-300 rounded-lg px-3 py-2.5">
+    </div>
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-600 mb-1">Téléphone</label>
+        <input type="text" name="telephone" value="{{ boutique.telephone }}" class="w-full border border-slate-300 rounded-lg px-3 py-2.5">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-600 mb-1">Email</label>
+        <input type="email" name="email_contact" value="{{ boutique.email_contact }}" class="w-full border border-slate-300 rounded-lg px-3 py-2.5">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-600 mb-1">RCCM</label>
+        <input type="text" name="rccm" value="{{ boutique.rccm }}" class="w-full border border-slate-300 rounded-lg px-3 py-2.5">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-600 mb-1">Régime fiscal</label>
+        <input type="text" name="regime_fiscal" value="{{ boutique.regime_fiscal }}" class="w-full border border-slate-300 rounded-lg px-3 py-2.5">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-600 mb-1">Devise</label>
+        <input type="text" name="devise" value="{{ boutique.devise }}" class="w-full border border-slate-300 rounded-lg px-3 py-2.5">
+      </div>
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-slate-600 mb-1">Pied de page des factures</label>
+      <textarea name="pied_de_page_facture" rows="2" class="w-full border border-slate-300 rounded-lg px-3 py-2.5">{{ boutique.pied_de_page_facture }}</textarea>
+    </div>
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-600 mb-1">WhatsApp rapports quotidiens</label>
+        <input type="text" name="numero_whatsapp_rapports" value="{{ boutique.numero_whatsapp_rapports }}" class="w-full border border-slate-300 rounded-lg px-3 py-2.5">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-600 mb-1">Numéro SMS rapports</label>
+        <input type="text" name="numero_sms_rapports" value="{{ boutique.numero_sms_rapports }}" class="w-full border border-slate-300 rounded-lg px-3 py-2.5">
+      </div>
+    </div>
+    <button type="submit" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-medium py-2.5 rounded-lg">Enregistrer</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Rapports{% endblock %}
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+  <h1 class="text-2xl font-bold text-slate-800">Rapports & impression globale</h1>
+  <a href="{{ url_for('admin.rapports_imprimer', **filtres) }}" target="_blank"
+     class="bg-brand-700 hover:bg-brand-800 text-white px-4 py-2 rounded-lg text-sm font-medium">🖨️ Imprimer ce filtre</a>
+</div>
+
+<form method="GET" class="bg-white rounded-xl shadow-sm border border-slate-100 p-4 mb-6 grid md:grid-cols-5 gap-3">
+  <div>
+    <label class="block text-xs text-slate-500 mb-1">Boutique</label>
+    <select name="boutique_id" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm">
+      <option value="">Toutes</option>
+      {% for b in boutiques %}
+      <option value="{{ b.id }}" {% if filtres.boutique_id == b.id|string %}selected{% endif %}>{{ b.nom }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label class="block text-xs text-slate-500 mb-1">Type</label>
+    <select name="type_document" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm">
+      <option value="">Tous</option>
+      <option value="facture" {% if filtres.type_document == 'facture' %}selected{% endif %}>Factures</option>
+      <option value="devis" {% if filtres.type_document == 'devis' %}selected{% endif %}>Devis</option>
+      <option value="recu_caisse" {% if filtres.type_document == 'recu_caisse' %}selected{% endif %}>Reçus caisse</option>
+    </select>
+  </div>
+  <div>
+    <label class="block text-xs text-slate-500 mb-1">Statut paiement</label>
+    <select name="statut_paiement" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm">
+      <option value="">Tous</option>
+      <option value="payee" {% if filtres.statut_paiement == 'payee' %}selected{% endif %}>Payée</option>
+      <option value="partielle" {% if filtres.statut_paiement == 'partielle' %}selected{% endif %}>Partielle</option>
+      <option value="impayee" {% if filtres.statut_paiement == 'impayee' %}selected{% endif %}>Impayée</option>
+    </select>
+  </div>
+  <div>
+    <label class="block text-xs text-slate-500 mb-1">Du</label>
+    <input type="date" name="date_debut" value="{{ filtres.date_debut }}" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm">
+  </div>
+  <div>
+    <label class="block text-xs text-slate-500 mb-1">Au</label>
+    <input type="date" name="date_fin" value="{{ filtres.date_fin }}" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm">
+  </div>
+  <div class="md:col-span-5">
+    <button type="submit" class="bg-slate-700 hover:bg-slate-800 text-white px-4 py-2 rounded-lg text-sm font-medium">Filtrer</button>
+  </div>
+</form>
+
+<p class="text-sm text-slate-500 mb-3">{{ ventes|length }} document(s) — Total : <strong>{{ "{:,}".format(total|int).replace(",", " ") }} FCFA</strong></p>
+
+<div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
+      <tr><th class="text-left px-4 py-3">N°</th><th class="text-left px-4 py-3">Boutique</th><th class="text-left px-4 py-3">Client</th><th class="text-left px-4 py-3">Montant TTC</th><th class="text-left px-4 py-3">Statut</th><th class="text-left px-4 py-3">Date</th></tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for v in ventes %}
+      <tr>
+        <td class="px-4 py-2.5 font-medium">{{ v.numero_document }}</td>
+        <td class="px-4 py-2.5">{{ v.boutique.nom }}</td>
+        <td class="px-4 py-2.5">{{ v.client.nom if v.client else v.client_nom_libre }}</td>
+        <td class="px-4 py-2.5">{{ "%.0f"|format(v.montant_ttc) }}</td>
+        <td class="px-4 py-2.5">{{ v.statut_paiement }}</td>
+        <td class="px-4 py-2.5 text-slate-500">{{ v.date_vente.strftime('%d/%m/%Y') }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Aucun résultat pour ces filtres.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

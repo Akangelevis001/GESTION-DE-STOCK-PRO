@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Inventaire {{ inventaire.reference }}</title>
+<style>
+  body{font-family:Arial,sans-serif;color:#1e293b;padding:30px;max-width:800px;margin:auto;}
+  .entete{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0f766e;padding-bottom:15px;margin-bottom:20px;}
+  .entete img{max-height:70px;}
+  h1{font-size:20px;color:#0f766e;margin:0;}
+  table{width:100%;border-collapse:collapse;margin-top:15px;font-size:13px;}
+  th{background:#0f766e;color:white;text-align:left;padding:8px;}
+  td{padding:7px 8px;border-bottom:1px solid #e2e8f0;}
+  .ecart-non-nul{color:#e11d48;font-weight:bold;}
+  @media print{ .no-print{display:none;} }
+</style>
+</head>
+<body>
+  <div class="entete">
+    <div>
+      {% if boutique.logo_base64 %}<img src="{{ boutique.logo_base64 }}">{% endif %}
+      <h1>{{ boutique.nom }}</h1>
+      <p style="font-size:12px;color:#64748b;">{{ boutique.adresse }} {% if boutique.telephone %} — Tél: {{ boutique.telephone }}{% endif %}</p>
+    </div>
+    <div style="text-align:right;">
+      <h2 style="color:#0f766e;">FICHE D'INVENTAIRE</h2>
+      <p>Réf : {{ inventaire.reference }}</p>
+      <p>Date : {{ inventaire.date_inventaire.strftime('%d/%m/%Y %H:%M') }}</p>
+    </div>
+  </div>
+
+  <table>
+    <thead><tr><th>Produit</th><th>Stock théorique</th><th>Quantité comptée</th><th>Écart</th></tr></thead>
+    <tbody>
+      {% for ligne in inventaire.lignes %}
+      <tr>
+        <td>{{ ligne.produit.nom }}</td>
+        <td>{{ ligne.quantite_theorique|round(1) }} {{ ligne.produit.unite }}</td>
+        <td>{{ ligne.quantite_comptee if ligne.quantite_comptee is not none else '—' }}</td>
+        <td class="{% if ligne.ecart and ligne.ecart != 0 %}ecart-non-nul{% endif %}">{{ ligne.ecart if ligne.ecart is not none else '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <p style="margin-top:40px;font-size:12px;color:#64748b;">Signature responsable : ___________________________</p>
+
+  <button class="no-print" onclick="window.print()" style="margin-top:20px;padding:10px 20px;background:#0f766e;color:white;border:none;border-radius:8px;cursor:pointer;">🖨️ Imprimer</button>
+</body>
+</html>

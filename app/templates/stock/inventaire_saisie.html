@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Saisie inventaire{% endblock %}
+{% block content %}
+<a href="{{ url_for('stock.inventaire_liste') }}" class="text-sm text-slate-500 hover:underline">← Retour</a>
+<h1 class="text-xl font-bold text-slate-800 mt-2 mb-4">Inventaire {{ inventaire.reference }}</h1>
+
+<form method="POST" class="bg-white rounded-xl shadow-sm border border-slate-100 p-4 mb-4">
+  <table class="w-full text-sm mb-4">
+    <thead class="text-slate-400 text-xs uppercase">
+      <tr><th class="text-left py-2">Produit</th><th class="text-left py-2">Stock théorique</th><th class="text-left py-2">Quantité comptée</th><th class="text-left py-2">Écart</th></tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for ligne in inventaire.lignes %}
+      <tr>
+        <td class="py-2 font-medium">{{ ligne.produit.nom }}</td>
+        <td class="py-2 text-slate-500">{{ ligne.quantite_theorique|round(1) }} {{ ligne.produit.unite }}</td>
+        <td class="py-2">
+          <input type="number" step="0.01" name="compte_{{ ligne.id }}"
+                 value="{{ ligne.quantite_comptee if ligne.quantite_comptee is not none else '' }}"
+                 {% if inventaire.statut == 'valide' %}disabled{% endif %}
+                 class="border border-slate-300 rounded-lg px-3 py-1.5 w-28">
+        </td>
+        <td class="py-2 {% if ligne.ecart and ligne.ecart != 0 %}text-rose-600 font-medium{% else %}text-slate-400{% endif %}">
+          {{ ligne.ecart if ligne.ecart is not none else '—' }}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if inventaire.statut != 'valide' %}
+  <button type="submit" class="bg-slate-700 hover:bg-slate-800 text-white px-4 py-2 rounded-lg text-sm font-medium">Enregistrer le comptage</button>
+  {% endif %}
+</form>
+
+{% if inventaire.statut != 'valide' %}
+<form method="POST" action="{{ url_for('stock.inventaire_valider', inventaire_id=inventaire.id) }}" onsubmit="return confirm('Valider l\'inventaire ? Le stock sera ajusté selon les quantités comptées.')">
+  <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium">✅ Valider l'inventaire et ajuster le stock</button>
+</form>
+{% else %}
+<p class="text-sm text-emerald-700 bg-emerald-50 px-4 py-2 rounded-lg inline-block">Inventaire validé, stock ajusté.</p>
+{% endif %}
+<a href="{{ url_for('stock.inventaire_imprimer', inventaire_id=inventaire.id) }}" target="_blank" class="ml-3 text-sm text-slate-500 hover:underline">🖨️ Imprimer</a>
+{% endblock %}

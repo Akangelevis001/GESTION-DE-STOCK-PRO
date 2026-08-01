@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>{{ vente.numero_document }}</title>
+<style>
+  @page { size: A4; margin: 15mm; }
+  body{font-family:Arial,Helvetica,sans-serif;color:#1e293b;max-width:800px;margin:auto;padding:20px;}
+  .entete{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #0f766e;padding-bottom:15px;margin-bottom:20px;}
+  .entete img{max-height:75px;margin-bottom:8px;}
+  .entete h1{font-size:20px;margin:0;color:#1e293b;}
+  .entete p{font-size:12px;color:#64748b;margin:2px 0;}
+  .doc-titre{text-align:right;}
+  .doc-titre h2{color:#0f766e;font-size:22px;margin:0;}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px;}
+  th{background:#0f766e;color:white;text-align:left;padding:8px;}
+  td{padding:7px 8px;border-bottom:1px solid #e2e8f0;}
+  td:not(:first-child), th:not(:first-child){text-align:right;}
+  .totaux{width:280px;margin-left:auto;margin-top:15px;font-size:13px;}
+  .totaux div{display:flex;justify-content:space-between;padding:4px 0;}
+  .totaux .final{font-weight:bold;font-size:16px;border-top:2px solid #0f766e;padding-top:8px;color:#0f766e;}
+  .pied{text-align:center;margin-top:40px;font-size:11px;color:#64748b;border-top:1px solid #e2e8f0;padding-top:12px;}
+  .no-print{margin-top:25px;}
+  .no-print button{padding:10px 20px;background:#0f766e;color:white;border:none;border-radius:8px;cursor:pointer;font-size:14px;}
+  @media print{ .no-print{display:none;} }
+</style>
+</head>
+<body>
+  <div class="entete">
+    <div>
+      {% if boutique.logo_base64 %}<img src="{{ boutique.logo_base64 }}"><br>{% endif %}
+      <h1>{{ boutique.nom }}</h1>
+      {% if boutique.adresse %}<p>{{ boutique.adresse }}</p>{% endif %}
+      {% if boutique.telephone %}<p>Tél : {{ boutique.telephone }}</p>{% endif %}
+      {% if boutique.email_contact %}<p>{{ boutique.email_contact }}</p>{% endif %}
+      {% if boutique.rccm %}<p>RCCM : {{ boutique.rccm }}</p>{% endif %}
+    </div>
+    <div class="doc-titre">
+      <h2>{{ {'facture':'FACTURE','devis':'DEVIS','recu_caisse':'REÇU DE CAISSE'}[vente.type_document] }}</h2>
+      <p>N° {{ vente.numero_document }}</p>
+      <p>Date : {{ vente.date_vente.strftime('%d/%m/%Y %H:%M') }}</p>
+    </div>
+  </div>
+
+  <p><strong>Client :</strong> {{ vente.client.nom if vente.client else vente.client_nom_libre }}
+  {% if vente.client and vente.client.telephone %} — {{ vente.client.telephone }}{% endif %}
+  {% if vente.client_contact_libre %} — {{ vente.client_contact_libre }}{% endif %}</p>
+
+  <table>
+    <thead><tr><th>Désignation</th><th>Qté</th><th>P.U.</th><th>Total</th></tr></thead>
+    <tbody>
+      {% for l in vente.lignes %}
+      <tr><td>{{ l.designation }}</td><td>{{ l.quantite|round(2) }}</td><td>{{ "%.0f"|format(l.prix_unitaire) }}</td><td>{{ "%.0f"|format(l.total_ligne) }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="totaux">
+    <div><span>Sous-total HT</span><span>{{ "%.0f"|format(vente.montant_ht) }} {{ boutique.devise }}</span></div>
+    {% if vente.taux_tva %}<div><span>TVA ({{ vente.taux_tva }}%)</span><span>{{ "%.0f"|format(vente.montant_tva) }} {{ boutique.devise }}</span></div>{% endif %}
+    {% if vente.remise %}<div><span>Remise</span><span>-{{ "%.0f"|format(vente.remise) }} {{ boutique.devise }}</span></div>{% endif %}
+    <div class="final"><span>TOTAL TTC</span><span>{{ "%.0f"|format(vente.montant_ttc) }} {{ boutique.devise }}</span></div>
+  </div>
+
+  <p style="margin-top:15px;font-size:13px;">Statut : <strong>{{ vente.statut_paiement|upper }}</strong> — Mode de paiement : {{ vente.mode_paiement }}</p>
+  {% if vente.fne_soumise %}<p style="font-size:11px;color:#64748b;">Réf. FNE : {{ vente.fne_reference or 'en attente' }}</p>{% endif %}
+
+  <div class="pied">{{ boutique.pied_de_page_facture }}</div>
+  <div class="pied" style="margin-top:6px;color:#94a3b8;">Développé par Ange Levis Kouame — 07 09 38 81 81 / 01 40 93 91 70 / 01 02 02 34 78</div>
+
+  <div class="no-print"><button onclick="window.print()">🖨️ Imprimer</button></div>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Journal d'activité{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-800 mb-6">Journal d'activité (300 dernières actions)</h1>
+<div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+  <table class="w-full text-sm">
+    <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
+      <tr><th class="text-left px-4 py-3">Date</th><th class="text-left px-4 py-3">Boutique</th><th class="text-left px-4 py-3">Action</th><th class="text-left px-4 py-3">IP</th></tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for log in logs %}
+      <tr>
+        <td class="px-4 py-2.5 text-slate-500">{{ log.date_action.strftime('%d/%m/%Y %H:%M') }}</td>
+        <td class="px-4 py-2.5">{{ log.boutique_id or '—' }}</td>
+        <td class="px-4 py-2.5">{{ log.action }}</td>
+        <td class="px-4 py-2.5 text-slate-400">{{ log.adresse_ip or '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

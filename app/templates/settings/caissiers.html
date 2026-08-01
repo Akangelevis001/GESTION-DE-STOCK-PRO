@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Caissiers{% endblock %}
+{% block content %}
+<div class="flex gap-4 mb-6 text-sm">
+  <a href="{{ url_for('settings.boutique') }}" class="text-slate-500 pb-1">Boutique</a>
+  <a href="{{ url_for('settings.fne') }}" class="text-slate-500 pb-1">Intégration FNE</a>
+  <a href="{{ url_for('settings.caissiers') }}" class="font-medium text-brand-700 border-b-2 border-brand-700 pb-1">Caissiers</a>
+  <a href="{{ url_for('settings.mon_compte') }}" class="text-slate-500 pb-1">Mon compte</a>
+</div>
+
+<div class="grid md:grid-cols-2 gap-6">
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+    <h1 class="text-lg font-bold text-slate-800 mb-4">Ajouter un caissier</h1>
+    <form method="POST" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-600 mb-1">Identifiant</label>
+        <input type="text" name="nom_utilisateur" required class="w-full border border-slate-300 rounded-lg px-3 py-2.5">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-600 mb-1">Mot de passe</label>
+        <input type="password" name="mot_de_passe" required class="w-full border border-slate-300 rounded-lg px-3 py-2.5">
+      </div>
+      <button type="submit" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-medium py-2.5 rounded-lg">Créer le compte caissier</button>
+    </form>
+    <p class="text-xs text-slate-400 mt-3">Un caissier a accès à la caisse, au stock et aux factures, mais pas aux paramètres sensibles de la boutique.</p>
+  </div>
+
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+    <h2 class="text-lg font-bold text-slate-800 mb-4">Caissiers existants</h2>
+    <ul class="divide-y divide-slate-100 text-sm">
+      {% for c in caissiers %}
+      <li class="py-2.5 flex justify-between items-center">
+        <span>{{ c.nom_utilisateur }} {% if not c.actif %}<span class="text-rose-500 text-xs">(désactivé)</span>{% endif %}</span>
+        <form method="POST" action="{{ url_for('settings.desactiver_caissier', caissier_id=c.id) }}">
+          <button type="submit" class="text-xs {{ 'text-emerald-600' if not c.actif else 'text-rose-600' }} hover:underline">
+            {{ 'Réactiver' if not c.actif else 'Désactiver' }}
+          </button>
+        </form>
+      </li>
+      {% else %}
+      <li class="py-4 text-slate-400 text-center">Aucun caissier créé.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

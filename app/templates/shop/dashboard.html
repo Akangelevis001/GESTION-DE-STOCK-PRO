@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Tableau de bord{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-800 mb-6">Tableau de bord</h1>
+
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+  <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+    <p class="text-xs text-slate-500 uppercase font-medium">Ventes du jour</p>
+    <p class="text-2xl font-bold text-brand-700 mt-1">{{ "%.0f"|format(ca_jour) }} <span class="text-sm">{{ boutique.devise }}</span></p>
+    <p class="text-xs text-slate-400 mt-1">{{ nb_ventes_jour }} transaction(s)</p>
+  </div>
+  <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+    <p class="text-xs text-slate-500 uppercase font-medium">Ventes du mois</p>
+    <p class="text-2xl font-bold text-slate-800 mt-1">{{ "%.0f"|format(ca_mois) }} <span class="text-sm">{{ boutique.devise }}</span></p>
+    <p class="text-xs text-slate-400 mt-1">{{ nb_ventes_mois }} transaction(s)</p>
+  </div>
+  <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+    <p class="text-xs text-slate-500 uppercase font-medium">Produits en stock</p>
+    <p class="text-2xl font-bold text-slate-800 mt-1">{{ nb_produits }}</p>
+  </div>
+  <div class="bg-white rounded-xl p-5 shadow-sm border {% if ruptures %}border-rose-200 bg-rose-50{% else %}border-slate-100{% endif %}">
+    <p class="text-xs text-slate-500 uppercase font-medium">Ruptures de stock</p>
+    <p class="text-2xl font-bold {% if ruptures %}text-rose-600{% else %}text-slate-800{% endif %} mt-1">{{ ruptures|length }}</p>
+  </div>
+</div>
+
+<div class="grid md:grid-cols-2 gap-6">
+  <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-5">
+    <h2 class="font-semibold text-slate-700 mb-3">⚠️ Alertes stock</h2>
+    {% if ruptures or alertes %}
+    <ul class="space-y-2 text-sm">
+      {% for p in ruptures %}
+      <li class="flex justify-between bg-rose-50 px-3 py-2 rounded-lg"><span>{{ p.nom }}</span><span class="text-rose-600 font-medium">Rupture</span></li>
+      {% endfor %}
+      {% for p in alertes %}
+      <li class="flex justify-between bg-amber-50 px-3 py-2 rounded-lg"><span>{{ p.nom }}</span><span class="text-amber-600 font-medium">{{ p.quantite_stock|round(1) }} {{ p.unite }} restant(s)</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="text-sm text-slate-400">Aucune alerte pour le moment.</p>
+    {% endif %}
+  </div>
+
+  <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-5">
+    <h2 class="font-semibold text-slate-700 mb-3">🧾 Dernières ventes</h2>
+    {% if dernieres_ventes %}
+    <ul class="divide-y divide-slate-100 text-sm">
+      {% for v in dernieres_ventes %}
+      <li class="py-2 flex justify-between">
+        <a href="{{ url_for('invoices.detail', vente_id=v.id) }}" class="text-brand-700 hover:underline">{{ v.numero_document }}</a>
+        <span>{{ "%.0f"|format(v.montant_ttc) }} {{ boutique.devise }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="text-sm text-slate-400">Aucune vente enregistrée.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="flex gap-3 mt-6">
+  <a href="{{ url_for('pos.caisse') }}" class="bg-brand-700 hover:bg-brand-800 text-white px-4 py-2.5 rounded-lg text-sm font-medium">➕ Nouvelle vente</a>
+  <a href="{{ url_for('stock.nouveau') }}" class="bg-white border border-slate-300 hover:bg-slate-50 px-4 py-2.5 rounded-lg text-sm font-medium">📦 Ajouter un produit</a>
+</div>
+{% endblock %}

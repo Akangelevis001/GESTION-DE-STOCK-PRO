@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Mon compte{% endblock %}
+{% block content %}
+<div class="flex gap-4 mb-6 text-sm">
+  <a href="{{ url_for('settings.boutique') }}" class="text-slate-500 pb-1">Boutique</a>
+  <a href="{{ url_for('settings.fne') }}" class="text-slate-500 pb-1">Intégration FNE</a>
+  <a href="{{ url_for('settings.caissiers') }}" class="text-slate-500 pb-1">Caissiers</a>
+  <a href="{{ url_for('settings.mon_compte') }}" class="font-medium text-brand-700 border-b-2 border-brand-700 pb-1">Mon compte</a>
+</div>
+
+<div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 max-w-md">
+  <h1 class="text-xl font-bold text-slate-800 mb-4">Mon compte</h1>
+  <p class="text-sm text-slate-500 mb-4">Identifiant : <strong>{{ current_user.nom_utilisateur }}</strong></p>
+  <form method="POST" class="space-y-4">
+    <div>
+      <label class="block text-sm font-medium text-slate-600 mb-1">Email</label>
+      <input type="email" name="email" value="{{ current_user.email }}" class="w-full border border-slate-300 rounded-lg px-3 py-2.5">
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-slate-600 mb-1">Nouveau mot de passe (optionnel)</label>
+      <input type="password" name="nouveau_mot_de_passe" class="w-full border border-slate-300 rounded-lg px-3 py-2.5">
+    </div>
+    <div class="pt-2 border-t border-slate-100">
+      <label class="block text-sm font-medium text-slate-600 mb-1">Mot de passe actuel</label>
+      <input type="password" name="mot_de_passe_actuel" required class="w-full border border-slate-300 rounded-lg px-3 py-2.5">
+    </div>
+    <button type="submit" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-medium py-2.5 rounded-lg">Enregistrer</button>
+  </form>
+</div>
+{% endblock %}

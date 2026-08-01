@@ -1,0 +1,6 @@
+# À installer UNIQUEMENT en production (Render/serveur avec PostgreSQL).
+# Ne pas installer en local avec LANCER.bat : psycopg2-binary n'a pas toujours
+# de version précompilée pour les toutes dernières versions de Python sous Windows,
+# et n'est de toute façon pas nécessaire pour le développement local (SQLite).
+-r requirements.txt
+psycopg2-binary==2.9.9

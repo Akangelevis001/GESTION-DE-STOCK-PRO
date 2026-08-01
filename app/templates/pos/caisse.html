@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}Caisse{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-800 mb-6">Caisse de vente</h1>
+
+<div class="grid lg:grid-cols-3 gap-6">
+  <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-slate-100 p-4">
+    <input type="text" id="recherche-produit" placeholder="🔍 Rechercher un produit..."
+           class="w-full border border-slate-300 rounded-lg px-3 py-2.5 mb-4">
+    <div id="grille-produits" class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-[65vh] overflow-y-auto">
+      {% for p in produits %}
+      <button type="button" class="produit-btn text-left bg-slate-50 hover:bg-brand-50 border border-slate-200 hover:border-brand-400 rounded-lg p-3 transition"
+              data-id="{{ p.id }}" data-nom="{{ p.nom }}" data-prix="{{ p.prix_vente }}" data-stock="{{ p.quantite_stock }}" data-unite="{{ p.unite }}">
+        <p class="font-medium text-sm text-slate-800">{{ p.nom }}</p>
+        <p class="text-xs text-slate-500 mt-1">{{ "%.0f"|format(p.prix_vente) }} {{ boutique.devise }}</p>
+        <p class="text-xs {% if p.quantite_stock <= 0 %}text-rose-500{% else %}text-slate-400{% endif %}">Stock: {{ p.quantite_stock|round(1) }}</p>
+      </button>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-4 flex flex-col h-fit sticky top-20">
+    <h2 class="font-semibold text-slate-700 mb-3">Panier</h2>
+    <div id="panier-lignes" class="space-y-2 mb-3 max-h-64 overflow-y-auto"></div>
+    <p id="panier-vide" class="text-sm text-slate-400">Aucun article.</p>
+
+    <div class="border-t border-slate-100 pt-3 mt-2 space-y-2 text-sm">
+      <div class="flex justify-between"><span>Sous-total</span><span id="total-ht">0</span></div>
+      <div class="flex justify-between items-center">
+        <span>TVA (%)</span>
+        <input type="number" id="taux-tva" value="0" min="0" class="w-20 border border-slate-300 rounded px-2 py-1 text-right">
+      </div>
+      <div class="flex justify-between items-center">
+        <span>Remise ({{ boutique.devise }})</span>
+        <input type="number" id="remise" value="0" min="0" class="w-24 border border-slate-300 rounded px-2 py-1 text-right">
+      </div>
+      <div class="flex justify-between font-bold text-base pt-2 border-t border-slate-100"><span>TOTAL TTC</span><span id="total-ttc">0</span></div>
+    </div>
+
+    <div class="mt-3 space-y-2">
+      <select id="type-document" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+        <option value="recu_caisse">Reçu de caisse</option>
+        <option value="facture">Facture</option>
+        <option value="devis">Devis</option>
+      </select>
+      <select id="client-select" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+        <option value="">Client non enregistré</option>
+        {% for c in clients %}
+        <option value="{{ c.id }}">{{ c.nom }}</option>
+        {% endfor %}
+      </select>
+      <div id="client-libre" class="grid grid-cols-2 gap-2">
+        <input type="text" id="client-nom-libre" placeholder="Nom du client (optionnel)" class="border border-slate-300 rounded-lg px-3 py-2 text-sm">
+        <input type="text" id="client-contact-libre" placeholder="Contact (optionnel)" class="border border-slate-300 rounded-lg px-3 py-2 text-sm">
+      </div>
+      <select id="mode-paiement" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+        <option value="especes">Espèces</option>
+        <option value="mobile_money">Mobile Money</option>
+        <option value="carte">Carte bancaire</option>
+        <option value="virement">Virement</option>
+      </select>
+      <button id="btn-valider" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-medium py-3 rounded-lg">
+        ✅ Valider la vente
+      </button>
+    </div>
+    <p id="message-erreur" class="text-rose-600 text-sm mt-2 hidden"></p>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let panier = [];
+const devise = "{{ boutique.devise }}";
+
+document.querySelectorAll('.produit-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const stock = parseFloat(btn.dataset.stock);
+    if (stock <= 0 && document.getElementById('type-document').value !== 'devis') {
+      alert("Ce produit est en rupture de stock.");
+      return;
+    }
+    const id = btn.dataset.id;
+    let ligne = panier.find(l => l.produit_id === id);
+    if (ligne) { ligne.quantite += 1; }
+    else { panier.push({ produit_id: id, designation: btn.dataset.nom, quantite: 1, prix_unitaire: parseFloat(btn.dataset.prix) }); }
+    render();
+  });
+});
+
+document.getElementById('recherche-produit').addEventListener('input', (e) => {
+  const q = e.target.value.toLowerCase();
+  document.querySelectorAll('.produit-btn').forEach(btn => {
+    btn.style.display = btn.dataset.nom.toLowerCase().includes(q) ? '' : 'none';
+  });
+});
+
+function fmt(n) { return Math.round(n).toLocaleString('fr-FR').replace(/,/g, ' '); }
+
+function render() {
+  const container = document.getElementById('panier-lignes');
+  const vide = document.getElementById('panier-vide');
+  container.innerHTML = '';
+  vide.style.display = panier.length ? 'none' : 'block';
+
+  let totalHT = 0;
+  panier.forEach((l, i) => {
+    const totalLigne = l.quantite * l.prix_unitaire;
+    totalHT += totalLigne;
+    const div = document.createElement('div');
+    div.className = 'flex items-center justify-between text-sm bg-slate-50 rounded-lg px-2 py-1.5';
+    div.innerHTML = `
+      <div class="flex-1">
+        <p class="font-medium">${l.designation}</p>
+        <div class="flex items-center gap-1 mt-1">
+          <button class="w-6 h-6 bg-slate-200 rounded" onclick="changerQte(${i},-1)">-</button>
+          <span class="w-8 text-center">${l.quantite}</span>
+          <button class="w-6 h-6 bg-slate-200 rounded" onclick="changerQte(${i},1)">+</button>
+        </div>
+      </div>
+      <div class="text-right">
+        <p>${fmt(totalLigne)}</p>
+        <button class="text-rose-500 text-xs" onclick="retirer(${i})">Retirer</button>
+      </div>`;
+    container.appendChild(div);
+  });
+
+  const remise = parseFloat(document.getElementById('remise').value || 0);
+  const tauxTva = parseFloat(document.getElementById('taux-tva').value || 0);
+  const tva = (totalHT - remise) * tauxTva / 100;
+  const totalTTC = totalHT - remise + tva;
+
+  document.getElementById('total-ht').textContent = fmt(totalHT) + ' ' + devise;
+  document.getElementById('total-ttc').textContent = fmt(totalTTC) + ' ' + devise;
+}
+
+function changerQte(i, delta) {
+  panier[i].quantite += delta;
+  if (panier[i].quantite <= 0) panier.splice(i, 1);
+  render();
+}
+function retirer(i) { panier.splice(i, 1); render(); }
+
+document.getElementById('remise').addEventListener('input', render);
+document.getElementById('taux-tva').addEventListener('input', render);
+
+document.getElementById('btn-valider').addEventListener('click', async () => {
+  const erreurEl = document.getElementById('message-erreur');
+  erreurEl.classList.add('hidden');
+  if (panier.length === 0) { erreurEl.textContent = "Le panier est vide."; erreurEl.classList.remove('hidden'); return; }
+
+  const payload = {
+    lignes: panier,
+    type_document: document.getElementById('type-document').value,
+    client_id: document.getElementById('client-select').value || null,
+    client_nom_libre: document.getElementById('client-nom-libre').value || '',
+    client_contact_libre: document.getElementById('client-contact-libre').value || '',
+    mode_paiement: document.getElementById('mode-paiement').value,
+    remise: parseFloat(document.getElementById('remise').value || 0),
+    taux_tva: parseFloat(document.getElementById('taux-tva').value || 0),
+  };
+
+  const res = await fetch("{{ url_for('api.creer_vente') }}", {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    erreurEl.textContent = data.erreur || "Erreur lors de l'enregistrement.";
+    erreurEl.classList.remove('hidden');
+    return;
+  }
+  window.location.href = `/factures/${data.vente_id}`;
+});
+</script>
+{% endblock %}

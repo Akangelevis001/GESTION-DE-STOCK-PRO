@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Stock{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+  <h1 class="text-2xl font-bold text-slate-800">Gestion du stock</h1>
+  <div class="flex gap-2">
+    <a href="{{ url_for('stock.inventaire_liste') }}" class="bg-white border border-slate-300 hover:bg-slate-50 px-4 py-2 rounded-lg text-sm font-medium">📋 Inventaire sélectif</a>
+    <a href="{{ url_for('stock.mouvements') }}" class="bg-white border border-slate-300 hover:bg-slate-50 px-4 py-2 rounded-lg text-sm font-medium">🔄 Mouvements</a>
+    <a href="{{ url_for('stock.nouveau') }}" class="bg-brand-700 hover:bg-brand-800 text-white px-4 py-2 rounded-lg text-sm font-medium">+ Nouveau produit</a>
+  </div>
+</div>
+
+<form method="GET" class="mb-4">
+  <input type="text" name="q" value="{{ q }}" placeholder="Rechercher un produit..."
+         class="w-full md:w-80 border border-slate-300 rounded-lg px-3 py-2 text-sm">
+</form>
+
+<div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
+      <tr>
+        <th class="text-left px-4 py-3">Produit</th>
+        <th class="text-left px-4 py-3">Prix vente</th>
+        <th class="text-left px-4 py-3">Stock</th>
+        <th class="text-left px-4 py-3">Statut</th>
+        <th class="px-4 py-3"></th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for p in produits %}
+      <tr class="hover:bg-slate-50">
+        <td class="px-4 py-3 font-medium">{{ p.nom }} {% if p.reference %}<span class="text-slate-400 font-normal">({{ p.reference }})</span>{% endif %}</td>
+        <td class="px-4 py-3">{{ "%.0f"|format(p.prix_vente) }}</td>
+        <td class="px-4 py-3">{{ p.quantite_stock|round(1) }} {{ p.unite }}</td>
+        <td class="px-4 py-3">
+          {% if p.en_rupture() %}<span class="bg-rose-100 text-rose-700 px-2 py-1 rounded-full text-xs">Rupture</span>
+          {% elif p.en_alerte() %}<span class="bg-amber-100 text-amber-700 px-2 py-1 rounded-full text-xs">Alerte</span>
+          {% else %}<span class="bg-emerald-100 text-emerald-700 px-2 py-1 rounded-full text-xs">OK</span>{% endif %}
+        </td>
+        <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+          <button onclick="document.getElementById('reappro-{{p.id}}').classList.toggle('hidden')" class="text-slate-500 hover:underline">+ Stock</button>
+          <a href="{{ url_for('stock.modifier', produit_id=p.id) }}" class="text-brand-700 hover:underline">Modifier</a>
+          <form method="POST" action="{{ url_for('stock.supprimer', produit_id=p.id) }}" class="inline" onsubmit="return confirm('Supprimer ce produit ?')">
+            <button type="submit" class="text-rose-600 hover:underline">Suppr.</button>
+          </form>
+        </td>
+      </tr>
+      <tr id="reappro-{{p.id}}" class="hidden bg-slate-50">
+        <td colspan="5" class="px-4 py-3">
+          <form method="POST" action="{{ url_for('stock.reapprovisionner', produit_id=p.id) }}" class="flex gap-2 items-end">
+            <div>
+              <label class="block text-xs text-slate-500 mb-1">Quantité à ajouter</label>
+              <input type="number" step="0.01" name="quantite" required class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm w-32">
+            </div>
+            <div class="flex-1">
+              <label class="block text-xs text-slate-500 mb-1">Note (optionnel)</label>
+              <input type="text" name="note" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm w-full">
+            </div>
+            <button type="submit" class="bg-brand-700 hover:bg-brand-800 text-white px-4 py-1.5 rounded-lg text-sm">Ajouter</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">Aucun produit. Ajoutez votre premier produit.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
